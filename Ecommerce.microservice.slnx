@@ -1,0 +1,30 @@
+<Solution>
+  <Folder Name="/services/" />
+  <Folder Name="/services/Basket/">
+    <Project Path="services/Basket/Basket.API/Basket.API.csproj" Id="523e91f8-6f82-4d34-b582-37c9ee6cae7c" />
+    <Project Path="services/Basket/Basket.Application/Basket.Application.csproj" />
+    <Project Path="services/Basket/Basket.Core/Basket.Core.csproj" Id="8daf9695-08ee-4aa3-a7a1-778f6ef1423c" />
+    <Project Path="services/Basket/Basket.Infrastructure/Basket.Infrastructure.csproj" Id="98dd938d-fa45-4c1d-861c-6d23eb81df6f" />
+  </Folder>
+  <Folder Name="/services/catalog/">
+    <Project Path="services/catalog/Catalog.API/Catalog.API.csproj" />
+    <Project Path="services/catalog/Catalog.Application/Catalog.Application.csproj" />
+    <Project Path="services/catalog/Catalog.Core/Catalog.Core.csproj" />
+    <Project Path="services/catalog/Catalog.Infrastructure/Catalog.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/services/Discount/">
+    <Project Path="services/Discount/Discount.API/Discount.API.csproj" Id="4faf9212-912a-4379-af16-6fd9603ed081" />
+    <Project Path="services/Discount/Discount.Application/Discount.Application.csproj" Id="9588fde9-b877-4538-addc-746e4157b8d1" />
+    <Project Path="services/Discount/Discount.Core/Discount.Core.csproj" Id="ccb61bf4-cb53-4513-aa72-b45d80c1e5c3" />
+    <Project Path="services/Discount/Discount.Infrastructure/Discount.Infrastructure.csproj" Id="6b562161-3e90-47bc-b255-8c294c80fe17" />
+  </Folder>
+  <Folder Name="/services/Ordering/">
+    <Project Path="services/Ordering/Ordering.API/Ordering.API.csproj" Id="941fc2f2-1a85-48ad-a652-f927c12fa6bc" />
+    <Project Path="services/Ordering/Ordering.Application/Ordering.Application.csproj" Id="e8c646f7-36b0-4515-aa25-1f8999a913b4" />
+    <Project Path="services/Ordering/Ordering.Core/Ordering.Core.csproj" Id="363f22be-d39c-472e-8a45-7e2a5fd33537" />
+    <Project Path="services/Ordering/Ordering.Infrastructure/Ordering.Infrastructure.csproj" Id="f0a5a7c0-654a-4e7a-bfee-9918f9befc11" />
+  </Folder>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+</Solution>

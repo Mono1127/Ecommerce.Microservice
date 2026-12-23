@@ -1,0 +1,76 @@
+using Basket.Application.Commands;
+using Basket.Application.GrpcServices;
+using Basket.Application.Mappers;
+using Basket.Core.Repositroies;
+using Basket.Infrastructure.Repositroies;
+using Discount.Grpc.Protos;
+using Microsoft.OpenApi;
+using System.Reflection;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+
+builder.Services.AddControllers();
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddOpenApi();
+builder.Services.AddAutoMapper(typeof(BasketMappingProfile).Assembly);
+
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(Assembly.GetExecutingAssembly(),
+ Assembly.GetAssembly(typeof(CreateShoppingCartCommand))));
+builder.Services.AddScoped<IBasketRepository, BasketRepository>();
+builder.Services.AddScoped<DiscountGrpcService>();
+builder.Services.AddGrpcClient<DiscountProtoService.DiscountProtoServiceClient>(options =>
+{
+    options.Address = new Uri(builder.Configuration["GrpcSettings:DiscountUrl"]);
+});
+
+
+builder.Services.AddApiVersioning(options =>
+{
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.DefaultApiVersion = new Asp.Versioning.ApiVersion(1, 0);
+    options.ReportApiVersions = true;
+});
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc(
+        "v1", new OpenApiInfo
+        {
+            Title = "Basket API",
+            Version = "v1",
+            Description = "This is API for Basket Microservice in Ecommerce project",
+            Contact = new OpenApiContact
+            {
+                Name = "Mohand Wael",
+                Email = "mohand.wael27@gmail.com"
+            }
+        });
+
+}
+
+);
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration.GetValue<string>("CacheSettings:ConnectionString");
+
+});
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.UseDeveloperExceptionPage();
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();

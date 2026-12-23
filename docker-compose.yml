@@ -1,0 +1,105 @@
+services:
+  catalog.api:
+    image: ${DOCKER_REGISTRY-}catalogapi
+    build:
+      context: .
+      dockerfile: services/catalog/Catalog.API/Dockerfile
+    ports:
+      - "8002:8000"
+    depends_on:
+      - catalog.db
+    environment:
+      - ASPNETCORE_URLS=http://+:8000
+      - Database__ConnectionString=mongodb://catalog.db:27017
+      - Database__DatabaseName=CatalogDb
+      - Database__BrandCollection=Brands
+      - Database__TypeCollection=Types
+      - Database__ProductCollection=Products
+
+  catalog.db:
+    image: mongo
+    container_name: catalog.db
+    ports:
+      - "27017:27017"
+    volumes:
+      - catalogdata:/data/db
+  basket.db:
+    image: redis:alpine
+    container_name: basket.db
+    restart: always
+    ports:
+      - "6379:6379"
+  discount.db:
+    image: postgres:15.3-alpine
+    container_name: discount.db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: DiscountDb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d DiscountDb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    restart: always
+    environment:
+     - PGADMIN_DEFAULT_EMAIL=admin@gmail.com 
+     - PGADMIN_DEFAULT_PASSWORD=123456
+    ports:
+     - "5050:80"
+    volumes:
+      - pgadmin_data:/root/.pfadmin
+  basket.api:
+    image: ${DOCKER_REGISTRY-}basketapi
+    build:
+      context: .
+      dockerfile: services/Basket/Basket.API/Dockerfile
+    ports:
+      - "8001:8000"
+    depends_on:
+      - basket.db
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8000
+      - CacheSettings__ConnectionString=basket.db:6379
+      - "GrpcSettings__DiscountUrl=http://discount.api:8000"
+  portainer:
+    image: portainer/portainer-ce
+    container_name: portainer
+    restart: always
+    ports:
+      - "8000:8000"
+      - "9000:9000"
+    volumes:
+      - portainer_data:/data
+
+  discount.api:
+    image: ${DOCKER_REGISTRY-}discountapi
+    build:
+      context: .
+      dockerfile: services/Discount/Discount.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8000
+      - DatabaseSettings__ConnectionString=Host=discount.db;Port=5432;Database=DiscountDb;User Id=admin;Password=123456
+    container_name: discount.api
+    depends_on:
+      discount.db:
+        condition: service_healthy
+    ports:
+      - "8004:8000"
+
+volumes:
+  catalogdata:
+  portainer_data:
+  postgres_data:
+  pgadmin_data:
+
